@@ -226,23 +226,6 @@ private fun showLanguageSelection(root: LinearLayout) {
     setContentView(screen)
 }
 
-    screen.addView(actionButton("🇮🇩  Bahasa Indonesia") {
-        prefs.edit().putString("language", "id").apply()
-        setContentView(root)
-        handler.post(refreshTask)
-    })
-
-        screen.addView(spacer(12))
-
-    screen.addView(actionButton("🇬🇧  English") {
-        prefs.edit().putString("language", "en").apply()
-        setContentView(root)
-        handler.post(refreshTask)
-    })
-
-    setContentView(screen)
-}
-
 override fun onDestroy() {
     handler.removeCallbacks(refreshTask)
     super.onDestroy()
