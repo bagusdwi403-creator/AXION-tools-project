@@ -101,8 +101,32 @@ class MainActivity : Activity() {
         root.addView(spacer(18))
         root.addView(label("AXION TOOLS • Informasi monitor dapat berbeda menurut perangkat dan izin Android.", 10f, Color.GRAY))
 
-        setContentView(root)
-        handler.post(refreshTask)
+        val splash = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    gravity = Gravity.CENTER
+    setBackgroundColor(Color.rgb(8, 15, 28))
+    setPadding(24, 24, 24, 24)
+}
+
+val logo = android.widget.ImageView(this).apply {
+    setImageResource(R.drawable.axion_logo)
+    layoutParams = LinearLayout.LayoutParams(220, 220)
+}
+
+splash.addView(logo)
+splash.addView(label("AXION TOOLS", 28f, Color.WHITE))
+splash.addView(label(
+    "BOOST • OPTIMIZE • PLAY BETTER",
+    12f,
+    Color.rgb(40, 160, 255)
+))
+
+setContentView(splash)
+
+handler.postDelayed({
+    setContentView(root)
+    handler.post(refreshTask)
+}, 1800L)
     }
 
     override fun onDestroy() {
