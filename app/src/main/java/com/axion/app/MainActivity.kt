@@ -114,12 +114,6 @@ val logo = android.widget.ImageView(this).apply {
 }
 
 splash.addView(logo)
-splash.addView(label("AXION TOOLS", 28f, Color.WHITE))
-splash.addView(label(
-    "BOOST • OPTIMIZE • PLAY BETTER",
-    12f,
-    Color.rgb(40, 160, 255)
-))
 
 setContentView(splash)
 
