@@ -25,7 +25,12 @@ class MainActivity : Activity() {
     private lateinit var gameText: TextView
     private var previousCpu = readCpuCounters()
     private val prefs by lazy { getSharedPreferences("axion_profiles", Context.MODE_PRIVATE) }
+private val isEnglish: Boolean
+    get() = prefs.getString("language", "id") == "en"
 
+private fun tr(indonesia: String, english: String): String {
+    return if (isEnglish) english else indonesia
+}
     private val refreshTask = object : Runnable {
         override fun run() {
             updateStats()
@@ -44,8 +49,30 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(8, 15, 28))
         }
 
-        root.addView(label("AXION TOOLS", 27f, Color.WHITE))
-        root.addView(label("DEVICE MONITOR  •  VERSION 1.0", 11f, Color.rgb(89, 174, 255)))
+        val header = LinearLayout(this).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER_VERTICAL
+}
+
+val headerLogo = android.widget.ImageView(this).apply {
+    setImageResource(R.drawable.axion_logo)
+    layoutParams = LinearLayout.LayoutParams(55, 55)
+}
+
+val headerText = LinearLayout(this).apply {
+    orientation = LinearLayout.VERTICAL
+    setPadding(12, 0, 0, 0)
+    addView(label("AXION TOOLS", 23f, Color.WHITE))
+    addView(label(
+        tr("MONITOR PERANGKAT  •  VERSI 1.0", "DEVICE MONITOR  •  VERSION 1.0"),
+        11f,
+        Color.rgb(89, 174, 255)
+    ))
+}
+
+header.addView(headerLogo)
+header.addView(headerText)
+root.addView(header)
         root.addView(spacer(18))
 
         statsText = label("Mengambil data perangkat…", 15f, Color.WHITE)
@@ -53,18 +80,27 @@ class MainActivity : Activity() {
         statsText.setBackgroundColor(Color.rgb(18, 31, 51))
         root.addView(statsText)
 
-        root.addView(section("GAME DETECTION"))
-        gameText = label("Deteksi game membutuhkan izin Usage Access.", 13f, Color.LTGRAY)
+        root.addView(section(tr("DETEKSI GAME", "GAME DETECTION")))
+        gameText = label(
+    tr("Deteksi game membutuhkan izin akses penggunaan.", "Game detection requires Usage Access permission."),
+    13f,
+    Color.LTGRAY
+)
         root.addView(gameText)
-        root.addView(actionButton("IZINKAN AKSES PENGGUNAAN") {
+        root.addView(actionButton(tr("IZINKAN AKSES PENGGUNAAN", "ALLOW USAGE ACCESS")) {
             startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
         })
-        root.addView(actionButton("PERIKSA APLIKASI YANG BARU DIGUNAKAN") {
+        root.addView(actionButton(tr("PERIKSA APLIKASI TERBARU", "CHECK RECENT APPS")) {
             showRecentApps()
         })
 
-        root.addView(section("FPS LOOK"))
-        root.addView(label("Profil sensitivitas lokal: ${prefs.getInt("look", 50)} / 100", 13f, Color.LTGRAY))
+        root.addView(section(tr("FPS LOOK", "FPS LOOK")))
+        root.addView(label(
+    tr("Profil sensitivitas lokal: ${prefs.getInt("look", 50)} / 100",
+       "Local sensitivity profile: ${prefs.getInt("look", 50)} / 100"),
+    13f,
+    Color.LTGRAY
+))
         val lookBar = SeekBar(this).apply {
             max = 100
             progress = prefs.getInt("look", 50)
@@ -73,10 +109,20 @@ class MainActivity : Activity() {
             })
         }
         root.addView(lookBar)
-        root.addView(label("Nilai ini hanya menyimpan profil. Tidak mengubah sensitivitas game lain.", 11f, Color.GRAY))
+        root.addView(label(
+    tr("Nilai ini hanya menyimpan profil. Tidak mengubah sensitivitas game lain.",
+       "This value only saves a profile. It does not change other games' sensitivity."),
+    11f,
+    Color.GRAY
+))
 
-        root.addView(section("TOUCH CONTROL"))
-        root.addView(label("Profil sentuhan: ${prefs.getInt("touch", 50)} / 100", 13f, Color.LTGRAY))
+        root.addView(section(tr("KONTROL SENTUH", "TOUCH CONTROL")))
+        root.addView(label(
+    tr("Profil sentuhan: ${prefs.getInt("touch", 50)} / 100",
+       "Touch profile: ${prefs.getInt("touch", 50)} / 100"),
+    13f,
+    Color.LTGRAY
+))
         val touchBar = SeekBar(this).apply {
             max = 100
             progress = prefs.getInt("touch", 50)
@@ -85,22 +131,40 @@ class MainActivity : Activity() {
             })
         }
         root.addView(touchBar)
-        root.addView(label("Android tidak mengizinkan aplikasi biasa mengubah touch sampling atau respons layar secara global.", 11f, Color.GRAY))
-
-        root.addView(section("ANGLE SETTINGS"))
-        root.addView(label("Status: pengaturan driver grafis dikelola Android/perangkat.", 13f, Color.LTGRAY))
-        root.addView(actionButton("BUKA PENGATURAN PENGEMBANG") {
+        root.addView(label(
+    tr("Android tidak mengizinkan aplikasi biasa mengubah touch sampling atau respons layar secara global.",
+       "Android does not allow ordinary apps to change global touch sampling or screen response."),
+    11f,
+    Color.GRAY
+))
+        root.addView(section(tr("PENGATURAN ANGLE", "ANGLE SETTINGS")))
+        root.addView(label(
+    tr("Status: driver grafis dikelola Android/perangkat.",
+       "Status: graphics driver is managed by Android/device."),
+    13f,
+    Color.LTGRAY
+))
+        root.addView(actionButton(tr("BUKA PENGATURAN PENGEMBANG", "OPEN DEVELOPER SETTINGS")) {
             try {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
             } catch (_: Exception) {
                 startActivity(Intent(Settings.ACTION_SETTINGS))
             }
         })
-        root.addView(label("AXION tidak memaksa driver atau mengubah konfigurasi sistem tanpa dukungan resmi.", 11f, Color.GRAY))
-
+        root.addView(label(
+    tr("AXION tidak memaksa driver atau mengubah konfigurasi sistem tanpa dukungan resmi.",
+       "AXION does not force drivers or change system settings without official support."),
+    11f,
+    Color.GRAY
+))
         root.addView(spacer(18))
         root.addView(label("AXION TOOLS • Informasi monitor dapat berbeda menurut perangkat dan izin Android.", 10f, Color.GRAY))
-
+root.addView(label(
+    tr("Aplikasi ini 100% gratis dan tidak diperjualbelikan.",
+       "This app is 100% free and is not for sale."),
+    11f,
+    Color.rgb(89, 174, 255)
+))
         val splash = LinearLayout(this).apply {
     orientation = LinearLayout.VERTICAL
     gravity = Gravity.CENTER
@@ -118,15 +182,71 @@ splash.addView(logo)
 setContentView(splash)
 
 handler.postDelayed({
-    setContentView(root)
-    handler.post(refreshTask)
-}, 1800L)
-    }
+    val selectedLanguage = prefs.getString("language", null)
 
-    override fun onDestroy() {
-        handler.removeCallbacks(refreshTask)
-        super.onDestroy()
+    if (selectedLanguage == null) {
+        showLanguageSelection(root)
+    } else {
+        setContentView(root)
+        handler.post(refreshTask)
     }
+}, 1800L)
+
+} // penutup onCreate()
+
+private fun showLanguageSelection(root: LinearLayout) {
+    val screen = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(30, 30, 30, 30)
+        setBackgroundColor(Color.rgb(8, 15, 28))
+    }
+    
+    screen.addView(label("AXION TOOLS", 28f, Color.WHITE))
+    screen.addView(label(
+        "PILIH BAHASA / SELECT LANGUAGE",
+        14f,
+        Color.rgb(89, 174, 255)
+    ))
+
+    screen.addView(spacer(30))
+
+    screen.addView(actionButton("🇮🇩  Bahasa Indonesia") {
+        prefs.edit().putString("language", "id").apply()
+        recreate()
+    })
+
+    screen.addView(spacer(12))
+
+    screen.addView(actionButton("🇬🇧  English") {
+        prefs.edit().putString("language", "en").apply()
+        recreate()
+    })
+
+    setContentView(screen)
+}
+
+    screen.addView(actionButton("🇮🇩  Bahasa Indonesia") {
+        prefs.edit().putString("language", "id").apply()
+        setContentView(root)
+        handler.post(refreshTask)
+    })
+
+        screen.addView(spacer(12))
+
+    screen.addView(actionButton("🇬🇧  English") {
+        prefs.edit().putString("language", "en").apply()
+        setContentView(root)
+        handler.post(refreshTask)
+    })
+
+    setContentView(screen)
+}
+
+override fun onDestroy() {
+    handler.removeCallbacks(refreshTask)
+    super.onDestroy()
+}
 
     private fun updateStats() {
         val mem = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
