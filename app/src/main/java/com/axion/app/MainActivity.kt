@@ -1,4 +1,4 @@
-package com.axiontools.app
+package com.axion.app
 
 import android.app.Activity
 import android.app.usage.UsageStatsManager
