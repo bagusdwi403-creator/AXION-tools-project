@@ -20,6 +20,10 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 class MainActivity : Activity() {
+  
+    private lateinit var gameListContainer: LinearLayout
+    private lateinit var gameCountText: TextView
+    
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var statsText: TextView
     private lateinit var gameText: TextView
@@ -163,17 +167,16 @@ launchButton.layoutParams = LinearLayout.LayoutParams(
 
     libraryTitle.addView(label("PERPUSTAKAAN GAME", 17f,
         Color.WHITE))
-    libraryTitle.addView(label("0 / 10 GAME", 11f,
-        Color.rgb(89, 174, 255)))
+    gameCountText = label("0 / 10 GAME", 11f,
+    Color.rgb(89, 174, 255))
+
+libraryTitle.addView(gameCountText)
 
     libraryHeader.addView(libraryTitle)
 
     val addGameButton = actionButton("+ TAMBAH GAME") {
-    android.widget.Toast.makeText(
-        this, "Fitur tambah game akan dibuat berikutnya",
-        android.widget.Toast.LENGTH_SHORT
-    ).show()
-}
+    showAddGameDialog()
+    }
 
 addGameButton.textSize = 12f
 addGameButton.minHeight = 0
@@ -203,7 +206,8 @@ libraryHeader.addView(addGameButton)
         12f, Color.LTGRAY
     ))
 
-    root.addView(gamePanel)
+    gameListContainer = gamePanel
+root.addView(gameListContainer)
 
     // SPLASH SCREEN
     val splash = LinearLayout(this).apply {
@@ -231,6 +235,124 @@ libraryHeader.addView(addGameButton)
     }, 1800L)
 }
 
+
+private fun showAddGameDialog() {
+    val intent = Intent(Intent.ACTION_MAIN).apply {
+        addCategory(Intent.CATEGORY_LAUNCHER)
+    }
+
+    val apps = packageManager.queryIntentActivities(intent, 0)
+        .filter { it.activityInfo.packageName != packageName }
+        .sortedBy {
+            it.loadLabel(packageManager).toString().lowercase()
+        }
+
+    val savedGames = prefs.getStringSet("saved_games", emptySet())
+        ?.toMutableSet() ?: mutableSetOf()
+
+    val availableApps = apps.filter {
+        it.activityInfo.packageName !in savedGames
+    }
+
+    if (savedGames.size >= 10) {
+        android.widget.Toast.makeText(
+            this, "Maksimal 10 game",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+        return
+    }
+
+    if (availableApps.isEmpty()) {
+        android.widget.Toast.makeText(
+            this, "Tidak ada aplikasi lain yang tersedia",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+        return
+    }
+
+    val appNames = availableApps.map {
+        it.loadLabel(packageManager).toString()
+    }.toTypedArray()
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("PILIH GAME")
+        .setItems(appNames) { _, which ->
+            val selectedPackage =
+                availableApps[which].activityInfo.packageName
+
+            savedGames.add(selectedPackage)
+
+            prefs.edit()
+                .putStringSet("saved_games", savedGames)
+                .apply()
+
+            renderGameList()
+        }
+        .setNegativeButton("BATAL", null)
+        .show()
+}
+
+private fun renderGameList() {
+    val savedGames = prefs.getStringSet("saved_games", emptySet())
+        ?.toList() ?: emptyList()
+
+    gameListContainer.removeAllViews()
+
+    gameCountText.text = "${savedGames.size} / 10 GAME"
+
+    if (savedGames.isEmpty()) {
+        gameListContainer.addView(
+            label("BELUM ADA GAME", 15f, Color.WHITE)
+        )
+        gameListContainer.addView(
+            label("Tambahkan game untuk memulai.",
+                12f, Color.LTGRAY)
+        )
+        return
+    }
+
+    savedGames.forEach { packageName ->
+        val appName = try {
+            val info = packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(info).toString()
+        } catch (_: Exception) {
+            packageName
+        }
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(8, 8, 8, 8)
+        }
+
+        val name = label(appName, 14f, Color.WHITE).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+        }
+
+        val removeButton = actionButton("HAPUS") {
+            val updated = prefs.getStringSet(
+                "saved_games", emptySet()
+            )?.toMutableSet() ?: mutableSetOf()
+
+            updated.remove(packageName)
+
+            prefs.edit()
+                .putStringSet("saved_games", updated)
+                .apply()
+
+            renderGameList()
+        }
+
+        row.addView(name)
+        row.addView(removeButton)
+
+        gameListContainer.addView(row)
+    }
+}
 
 private fun showLanguageSelection(root: LinearLayout) {
     val screen = LinearLayout(this).apply {
@@ -261,8 +383,8 @@ private fun showLanguageSelection(root: LinearLayout) {
         recreate()
     })
 
-    setContentView(screen)
-}
+    renderGameList()
+setContentView(scroll)
 
 override fun onDestroy() {
     handler.removeCallbacks(refreshTask)
