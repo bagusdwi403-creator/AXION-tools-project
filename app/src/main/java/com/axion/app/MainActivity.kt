@@ -132,11 +132,16 @@ override fun onCreate(savedInstanceState: Bundle?) {
         ).show()
     }
 
-    launchButton.textSize = 17f
-    launchButton.layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        58
-    )
+    launchButton.textSize = 16f
+launchButton.gravity = Gravity.CENTER
+launchButton.minHeight = 0
+launchButton.minimumHeight = 0
+launchButton.setPadding(12, 0, 12, 0)
+launchButton.includeFontPadding = false
+launchButton.layoutParams = LinearLayout.LayoutParams(
+    LinearLayout.LayoutParams.MATCH_PARENT,
+    54
+)
 
     mainCard.addView(launchButton)
     root.addView(mainCard)
@@ -163,13 +168,20 @@ override fun onCreate(savedInstanceState: Bundle?) {
 
     libraryHeader.addView(libraryTitle)
 
-    libraryHeader.addView(actionButton("+ TAMBAH GAME") {
-        android.widget.Toast.makeText(
-            this, "Fitur tambah game akan dibuat berikutnya",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
-    })
+    val addGameButton = actionButton("+ TAMBAH GAME") {
+    android.widget.Toast.makeText(
+        this, "Fitur tambah game akan dibuat berikutnya",
+        android.widget.Toast.LENGTH_SHORT
+    ).show()
+}
 
+addGameButton.textSize = 12f
+addGameButton.minHeight = 0
+addGameButton.minimumHeight = 0
+addGameButton.minWidth = 0
+addGameButton.setPadding(12, 8, 12, 8)
+
+libraryHeader.addView(addGameButton)
     root.addView(libraryHeader)
     root.addView(spacer(14))
 
