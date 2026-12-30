@@ -38,161 +38,189 @@ private fun tr(indonesia: String, english: String): String {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8, 15, 28)
-        window.navigationBarColor = Color.rgb(8, 15, 28)
+    
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
 
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 24, 22, 24)
-            setBackgroundColor(Color.rgb(8, 15, 28))
-        }
+    window.statusBarColor = Color.rgb(8, 15, 28)
+    window.navigationBarColor = Color.rgb(8, 15, 28)
 
-        val header = LinearLayout(this).apply {
-    orientation = LinearLayout.HORIZONTAL
-    gravity = Gravity.CENTER_VERTICAL
-}
-
-val headerLogo = android.widget.ImageView(this).apply {
-    setImageResource(R.drawable.axion_logo)
-    layoutParams = LinearLayout.LayoutParams(55, 55)
-}
-
-val headerText = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    setPadding(12, 0, 0, 0)
-    addView(label("AXION TOOLS", 23f, Color.WHITE))
-    addView(label(
-        tr("MONITOR PERANGKAT  •  VERSI 1.0", "DEVICE MONITOR  •  VERSION 1.0"),
-        11f,
-        Color.rgb(89, 174, 255)
-    ))
-}
-
-header.addView(headerLogo)
-header.addView(headerText)
-root.addView(header)
-        root.addView(spacer(18))
-
-        statsText = label("Mengambil data perangkat…", 15f, Color.WHITE)
-        statsText.setPadding(16, 16, 16, 16)
-        statsText.setBackgroundColor(Color.rgb(18, 31, 51))
-        root.addView(statsText)
-
-        root.addView(section(tr("DETEKSI GAME", "GAME DETECTION")))
-        gameText = label(
-    tr("Deteksi game membutuhkan izin akses penggunaan.", "Game detection requires Usage Access permission."),
-    13f,
-    Color.LTGRAY
-)
-        root.addView(gameText)
-        root.addView(actionButton(tr("IZINKAN AKSES PENGGUNAAN", "ALLOW USAGE ACCESS")) {
-            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-        })
-        root.addView(actionButton(tr("PERIKSA APLIKASI TERBARU", "CHECK RECENT APPS")) {
-            showRecentApps()
-        })
-
-        root.addView(section(tr("FPS LOOK", "FPS LOOK")))
-        root.addView(label(
-    tr("Profil sensitivitas lokal: ${prefs.getInt("look", 50)} / 100",
-       "Local sensitivity profile: ${prefs.getInt("look", 50)} / 100"),
-    13f,
-    Color.LTGRAY
-))
-        val lookBar = SeekBar(this).apply {
-            max = 100
-            progress = prefs.getInt("look", 50)
-            setOnSeekBarChangeListener(simpleListener { value ->
-                prefs.edit().putInt("look", value).apply()
-            })
-        }
-        root.addView(lookBar)
-        root.addView(label(
-    tr("Nilai ini hanya menyimpan profil. Tidak mengubah sensitivitas game lain.",
-       "This value only saves a profile. It does not change other games' sensitivity."),
-    11f,
-    Color.GRAY
-))
-
-        root.addView(section(tr("KONTROL SENTUH", "TOUCH CONTROL")))
-        root.addView(label(
-    tr("Profil sentuhan: ${prefs.getInt("touch", 50)} / 100",
-       "Touch profile: ${prefs.getInt("touch", 50)} / 100"),
-    13f,
-    Color.LTGRAY
-))
-        val touchBar = SeekBar(this).apply {
-            max = 100
-            progress = prefs.getInt("touch", 50)
-            setOnSeekBarChangeListener(simpleListener { value ->
-                prefs.edit().putInt("touch", value).apply()
-            })
-        }
-        root.addView(touchBar)
-        root.addView(label(
-    tr("Android tidak mengizinkan aplikasi biasa mengubah touch sampling atau respons layar secara global.",
-       "Android does not allow ordinary apps to change global touch sampling or screen response."),
-    11f,
-    Color.GRAY
-))
-        root.addView(section(tr("PENGATURAN ANGLE", "ANGLE SETTINGS")))
-        root.addView(label(
-    tr("Status: driver grafis dikelola Android/perangkat.",
-       "Status: graphics driver is managed by Android/device."),
-    13f,
-    Color.LTGRAY
-))
-        root.addView(actionButton(tr("BUKA PENGATURAN PENGEMBANG", "OPEN DEVELOPER SETTINGS")) {
-            try {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
-            } catch (_: Exception) {
-                startActivity(Intent(Settings.ACTION_SETTINGS))
-            }
-        })
-        root.addView(label(
-    tr("AXION tidak memaksa driver atau mengubah konfigurasi sistem tanpa dukungan resmi.",
-       "AXION does not force drivers or change system settings without official support."),
-    11f,
-    Color.GRAY
-))
-        root.addView(spacer(18))
-        root.addView(label("AXION TOOLS • Informasi monitor dapat berbeda menurut perangkat dan izin Android.", 10f, Color.GRAY))
-root.addView(label(
-    tr("Aplikasi ini 100% gratis dan tidak diperjualbelikan.",
-       "This app is 100% free and is not for sale."),
-    11f,
-    Color.rgb(89, 174, 255)
-))
-        val splash = LinearLayout(this).apply {
-    orientation = LinearLayout.VERTICAL
-    gravity = Gravity.CENTER
-    setBackgroundColor(Color.rgb(8, 15, 28))
-    setPadding(24, 24, 24, 24)
-}
-
-val logo = android.widget.ImageView(this).apply {
-    setImageResource(R.drawable.axion_logo)
-    layoutParams = LinearLayout.LayoutParams(220, 220)
-}
-
-splash.addView(logo)
-
-setContentView(splash)
-
-handler.postDelayed({
-    val selectedLanguage = prefs.getString("language", null)
-
-    if (selectedLanguage == null) {
-        showLanguageSelection(root)
-    } else {
-        setContentView(root)
-        handler.post(refreshTask)
+    val root = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(22, 24, 22, 24)
+        setBackgroundColor(Color.rgb(8, 15, 28))
     }
-}, 1800L)
 
-} // penutup onCreate()
+    val scroll = android.widget.ScrollView(this).apply {
+        fillViewport = true
+        addView(root)
+    }
+
+    // HEADER
+    val header = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    val logo = android.widget.ImageView(this).apply {
+        setImageResource(R.drawable.axion_logo)
+        layoutParams = LinearLayout.LayoutParams(55, 55)
+    }
+
+    val titleBox = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(12, 0, 0, 0)
+        addView(label("AXION TOOLS", 23f, Color.WHITE))
+        addView(label("GAME PERFORMANCE CENTER", 10f,
+            Color.rgb(89, 174, 255)))
+    }
+
+    header.addView(logo)
+    header.addView(titleBox)
+    root.addView(header)
+    root.addView(spacer(24))
+
+    // KARTU UTAMA
+    val mainCard = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(18, 18, 18, 18)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.rgb(18, 31, 51))
+            cornerRadius = 28f
+            setStroke(2, Color.rgb(35, 75, 115))
+        }
+    }
+
+    mainCard.addView(label("AXION GAME SPACE", 12f,
+        Color.rgb(89, 174, 255)))
+
+    mainCard.addView(label("GAME BOOSTER", 25f, Color.WHITE))
+    mainCard.addView(label("PERFORMANCE MANAGEMENT", 11f,
+        Color.LTGRAY))
+
+    mainCard.addView(spacer(18))
+
+    val energyRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    val energyInfo = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        )
+    }
+
+    energyInfo.addView(label("ENERGI", 12f, Color.LTGRAY))
+    energyInfo.addView(label("20 / 560", 22f, Color.WHITE))
+
+    energyRow.addView(energyInfo)
+
+    energyRow.addView(actionButton("+") {
+        android.widget.Toast.makeText(
+            this, "Pengisian energi akan dibuat berikutnya",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    })
+
+    mainCard.addView(energyRow)
+    mainCard.addView(spacer(15))
+
+    val launchButton = actionButton("LAUNCH") {
+        android.widget.Toast.makeText(
+            this, "Game Mode akan dibuat berikutnya",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    launchButton.textSize = 17f
+    launchButton.layoutParams = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        58
+    )
+
+    mainCard.addView(launchButton)
+    root.addView(mainCard)
+
+    root.addView(spacer(26))
+
+    // PERPUSTAKAAN GAME
+    val libraryHeader = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+
+    val libraryTitle = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        )
+    }
+
+    libraryTitle.addView(label("PERPUSTAKAAN GAME", 17f,
+        Color.WHITE))
+    libraryTitle.addView(label("0 / 10 GAME", 11f,
+        Color.rgb(89, 174, 255)))
+
+    libraryHeader.addView(libraryTitle)
+
+    libraryHeader.addView(actionButton("+ TAMBAH GAME") {
+        android.widget.Toast.makeText(
+            this, "Fitur tambah game akan dibuat berikutnya",
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+    })
+
+    root.addView(libraryHeader)
+    root.addView(spacer(14))
+
+    // AREA DAFTAR GAME
+    val gamePanel = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(20, 30, 20, 30)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.rgb(18, 31, 51))
+            cornerRadius = 24f
+        }
+    }
+
+    gamePanel.addView(label("BELUM ADA GAME", 15f,
+        Color.WHITE))
+    gamePanel.addView(label(
+        "Tambahkan game untuk memulai.",
+        12f, Color.LTGRAY
+    ))
+
+    root.addView(gamePanel)
+
+    // SPLASH SCREEN
+    val splash = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setBackgroundColor(Color.rgb(8, 15, 28))
+    }
+
+    val splashLogo = android.widget.ImageView(this).apply {
+        setImageResource(R.drawable.axion_logo)
+        layoutParams = LinearLayout.LayoutParams(220, 220)
+    }
+
+    splash.addView(splashLogo)
+    setContentView(splash)
+
+    handler.postDelayed({
+        val selectedLanguage = prefs.getString("language", null)
+
+        if (selectedLanguage == null) {
+            showLanguageSelection(root)
+        } else {
+            setContentView(scroll)
+        }
+    }, 1800L)
+}
+
 
 private fun showLanguageSelection(root: LinearLayout) {
     val screen = LinearLayout(this).apply {
