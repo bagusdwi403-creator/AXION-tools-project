@@ -52,10 +52,9 @@ override fun onCreate(savedInstanceState: Bundle?) {
     }
 
     val scroll = android.widget.ScrollView(this).apply {
-        fillViewport = true
-        addView(root)
+    this.fillViewport = true
+    addView(root)
     }
-
     // HEADER
     val header = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
