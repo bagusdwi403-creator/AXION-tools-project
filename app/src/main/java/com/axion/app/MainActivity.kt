@@ -52,7 +52,6 @@ override fun onCreate(savedInstanceState: Bundle?) {
     }
 
     val scroll = android.widget.ScrollView(this).apply {
-    this.fillViewport = true
     addView(root)
     }
     // HEADER
