@@ -385,14 +385,13 @@ private fun showLanguageSelection(root: LinearLayout) {
 
     renderGameList()
 setContentView(scroll)
-
+}
 override fun onDestroy() {
     handler.removeCallbacks(refreshTask)
     super.onDestroy()
 }
 
-    private fun updateStats() {
-        val mem = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+private fun updateStats() {        val mem = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
         val info = android.app.ActivityManager.MemoryInfo()
         mem.getMemoryInfo(info)
         val totalRam = info.totalMem / 1024L / 1024L
