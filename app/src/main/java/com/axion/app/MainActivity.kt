@@ -235,7 +235,64 @@ root.addView(gameListContainer)
     }, 1800L)
 }
 
+private fun renderGameList() {
+    val savedGames = prefs.getStringSet("saved_games", emptySet())
+        ?.toList() ?: emptyList()
 
+    gameListContainer.removeAllViews()
+    gameCountText.text = "${savedGames.size} / 10 GAME"
+
+    if (savedGames.isEmpty()) {
+        gameListContainer.addView(
+            label("BELUM ADA GAME", 15f, Color.WHITE)
+        )
+        gameListContainer.addView(
+            label("Tambahkan game untuk memulai.", 12f, Color.LTGRAY)
+        )
+        return
+    }
+
+    savedGames.forEach { packageName ->
+        val appName = try {
+            val info = packageManager.getApplicationInfo(packageName, 0)
+            packageManager.getApplicationLabel(info).toString()
+        } catch (_: Exception) {
+            packageName
+        }
+
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(8, 8, 8, 8)
+        }
+
+        val name = label(appName, 14f, Color.WHITE).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+        }
+
+        val removeButton = actionButton("HAPUS") {
+            val updated = prefs.getStringSet(
+                "saved_games", emptySet()
+            )?.toMutableSet() ?: mutableSetOf()
+
+            updated.remove(packageName)
+
+            prefs.edit()
+                .putStringSet("saved_games", updated)
+                .apply()
+
+            renderGameList()
+        }
+
+        row.addView(name)
+        row.addView(removeButton)
+        gameListContainer.addView(row)
+    }
+}
 
 private fun showAddGameDialog() {
     val intent = Intent(Intent.ACTION_MAIN).apply {
@@ -297,7 +354,7 @@ private fun showAddGameDialog() {
     val list = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
     }
-
+var dialog: android.app.AlertDialog? = null
     availableApps.forEach { app ->
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -334,7 +391,7 @@ private fun showAddGameDialog() {
 
             renderGameList()
 
-            dialog.dismiss()
+            dialog?.dismiss()
         }
 
         list.addView(row)
@@ -351,14 +408,14 @@ private fun showAddGameDialog() {
         )
     )
 
-    val dialog = android.app.AlertDialog.Builder(this)
+    dialog = android.app.AlertDialog.Builder(this)
         .setView(dialogLayout)
         .setNegativeButton("BATAL", null)
         .create()
 
-    dialog.show()
+    dialog?.show()
 
-    dialog.window?.setBackgroundDrawableResource(
+dialog?.window?.setBackgroundDrawableResource(
         android.R.color.transparent
     )
 }
