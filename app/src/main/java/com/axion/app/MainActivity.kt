@@ -383,8 +383,7 @@ private fun showLanguageSelection(root: LinearLayout) {
         recreate()
     })
 
-    renderGameList()
-setContentView(scroll)
+    setContentView(screen)
 }
 override fun onDestroy() {
     handler.removeCallbacks(refreshTask)
