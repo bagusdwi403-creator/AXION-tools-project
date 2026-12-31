@@ -236,6 +236,7 @@ root.addView(gameListContainer)
 }
 
 
+
 private fun showAddGameDialog() {
     val intent = Intent(Intent.ACTION_MAIN).apply {
         addCategory(Intent.CATEGORY_LAUNCHER)
@@ -270,88 +271,96 @@ private fun showAddGameDialog() {
         return
     }
 
-    val appNames = availableApps.map {
-        it.loadLabel(packageManager).toString()
-    }.toTypedArray()
+    val dialogLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(20, 20, 20, 20)
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(Color.rgb(8, 15, 28))
+            cornerRadius = 28f
+            setStroke(2, Color.rgb(35, 75, 115))
+        }
+    }
 
-    android.app.AlertDialog.Builder(this)
-        .setTitle("PILIH GAME")
-        .setItems(appNames) { _, which ->
-            val selectedPackage =
-                availableApps[which].activityInfo.packageName
+    dialogLayout.addView(
+        label("PILIH GAME", 21f, Color.WHITE)
+    )
 
-            savedGames.add(selectedPackage)
+    dialogLayout.addView(
+        label("Pilih game untuk ditambahkan", 12f,
+            Color.rgb(89, 174, 255))
+    )
+
+    dialogLayout.addView(spacer(15))
+
+    val scroll = android.widget.ScrollView(this)
+
+    val list = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+    }
+
+    availableApps.forEach { app ->
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(12, 12, 12, 12)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(18, 31, 51))
+                cornerRadius = 16f
+            }
+        }
+
+        val icon = android.widget.ImageView(this).apply {
+            setImageDrawable(app.loadIcon(packageManager))
+            layoutParams = LinearLayout.LayoutParams(42, 42)
+        }
+
+        val name = label(
+            app.loadLabel(packageManager).toString(),
+            14f,
+            Color.WHITE
+        ).apply {
+            setPadding(14, 0, 0, 0)
+        }
+
+        row.addView(icon)
+        row.addView(name)
+
+        row.setOnClickListener {
+            savedGames.add(app.activityInfo.packageName)
 
             prefs.edit()
                 .putStringSet("saved_games", savedGames)
                 .apply()
 
             renderGameList()
+
+            dialog.dismiss()
         }
+
+        list.addView(row)
+        list.addView(spacer(8))
+    }
+
+    scroll.addView(list)
+
+    dialogLayout.addView(
+        scroll,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            400
+        )
+    )
+
+    val dialog = android.app.AlertDialog.Builder(this)
+        .setView(dialogLayout)
         .setNegativeButton("BATAL", null)
-        .show()
-}
+        .create()
 
-private fun renderGameList() {
-    val savedGames = prefs.getStringSet("saved_games", emptySet())
-        ?.toList() ?: emptyList()
+    dialog.show()
 
-    gameListContainer.removeAllViews()
-
-    gameCountText.text = "${savedGames.size} / 10 GAME"
-
-    if (savedGames.isEmpty()) {
-        gameListContainer.addView(
-            label("BELUM ADA GAME", 15f, Color.WHITE)
-        )
-        gameListContainer.addView(
-            label("Tambahkan game untuk memulai.",
-                12f, Color.LTGRAY)
-        )
-        return
-    }
-
-    savedGames.forEach { packageName ->
-        val appName = try {
-            val info = packageManager.getApplicationInfo(packageName, 0)
-            packageManager.getApplicationLabel(info).toString()
-        } catch (_: Exception) {
-            packageName
-        }
-
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(8, 8, 8, 8)
-        }
-
-        val name = label(appName, 14f, Color.WHITE).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-        }
-
-        val removeButton = actionButton("HAPUS") {
-            val updated = prefs.getStringSet(
-                "saved_games", emptySet()
-            )?.toMutableSet() ?: mutableSetOf()
-
-            updated.remove(packageName)
-
-            prefs.edit()
-                .putStringSet("saved_games", updated)
-                .apply()
-
-            renderGameList()
-        }
-
-        row.addView(name)
-        row.addView(removeButton)
-
-        gameListContainer.addView(row)
-    }
+    dialog.window?.setBackgroundDrawableResource(
+        android.R.color.transparent
+    )
 }
 
 private fun showLanguageSelection(root: LinearLayout) {
