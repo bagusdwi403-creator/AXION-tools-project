@@ -294,35 +294,14 @@ private fun renderGameList() {
     }
 }
 
+
 private fun showAddGameDialog() {
-    val intent = Intent(Intent.ACTION_MAIN).apply {
-        addCategory(Intent.CATEGORY_LAUNCHER)
-    }
-
-    val apps = packageManager.queryIntentActivities(intent, 0)
-        .filter { it.activityInfo.packageName != packageName }
-        .sortedBy {
-            it.loadLabel(packageManager).toString().lowercase()
-        }
-
     val savedGames = prefs.getStringSet("saved_games", emptySet())
         ?.toMutableSet() ?: mutableSetOf()
-
-    val availableApps = apps.filter {
-        it.activityInfo.packageName !in savedGames
-    }
 
     if (savedGames.size >= 10) {
         android.widget.Toast.makeText(
             this, "Maksimal 10 game",
-            android.widget.Toast.LENGTH_SHORT
-        ).show()
-        return
-    }
-
-    if (availableApps.isEmpty()) {
-        android.widget.Toast.makeText(
-            this, "Tidak ada aplikasi lain yang tersedia",
             android.widget.Toast.LENGTH_SHORT
         ).show()
         return
@@ -338,65 +317,22 @@ private fun showAddGameDialog() {
         }
     }
 
-    dialogLayout.addView(
-        label("PILIH GAME", 21f, Color.WHITE)
-    )
-
+    dialogLayout.addView(label("PILIH GAME", 21f, Color.WHITE))
     dialogLayout.addView(
         label("Pilih game untuk ditambahkan", 12f,
             Color.rgb(89, 174, 255))
     )
-
     dialogLayout.addView(spacer(15))
 
     val scroll = android.widget.ScrollView(this)
-
     val list = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
     }
-var dialog: android.app.AlertDialog? = null
-    availableApps.forEach { app ->
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(12, 12, 12, 12)
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(Color.rgb(18, 31, 51))
-                cornerRadius = 16f
-            }
-        }
 
-        val icon = android.widget.ImageView(this).apply {
-            setImageDrawable(app.loadIcon(packageManager))
-            layoutParams = LinearLayout.LayoutParams(42, 42)
-        }
-
-        val name = label(
-            app.loadLabel(packageManager).toString(),
-            14f,
-            Color.WHITE
-        ).apply {
-            setPadding(14, 0, 0, 0)
-        }
-
-        row.addView(icon)
-        row.addView(name)
-
-        row.setOnClickListener {
-            savedGames.add(app.activityInfo.packageName)
-
-            prefs.edit()
-                .putStringSet("saved_games", savedGames)
-                .apply()
-
-            renderGameList()
-
-            dialog?.dismiss()
-        }
-
-        list.addView(row)
-        list.addView(spacer(8))
-    }
+    list.addView(
+        label("MEMUAT DAFTAR APLIKASI...", 13f,
+            Color.rgb(89, 174, 255))
+    )
 
     scroll.addView(list)
 
@@ -408,16 +344,106 @@ var dialog: android.app.AlertDialog? = null
         )
     )
 
-    dialog = android.app.AlertDialog.Builder(this)
+    val dialog = android.app.AlertDialog.Builder(this)
         .setView(dialogLayout)
         .setNegativeButton("BATAL", null)
         .create()
 
-    dialog?.show()
-
-dialog?.window?.setBackgroundDrawableResource(
+    dialog.show()
+    dialog.window?.setBackgroundDrawableResource(
         android.R.color.transparent
     )
+
+    Thread {
+        val intent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_LAUNCHER)
+        }
+
+        val apps = packageManager.queryIntentActivities(intent, 0)
+            .filter {
+                it.activityInfo.packageName != packageName
+            }
+            .map { app ->
+                Pair(
+                    app,
+                    app.loadLabel(packageManager).toString()
+                )
+            }
+            .filter {
+                it.first.activityInfo.packageName !in savedGames
+            }
+            .sortedBy {
+                it.second.lowercase()
+            }
+
+        runOnUiThread {
+            if (!dialog.isShowing) return@runOnUiThread
+
+            list.removeAllViews()
+
+            if (apps.isEmpty()) {
+                list.addView(
+                    label("TIDAK ADA APLIKASI TERSEDIA",
+                        13f, Color.LTGRAY)
+                )
+                return@runOnUiThread
+            }
+
+            apps.forEach { item ->
+                val app = item.first
+                val appName = item.second
+
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(12, 12, 12, 12)
+                    background =
+                        android.graphics.drawable.GradientDrawable().apply {
+                            setColor(Color.rgb(18, 31, 51))
+                            cornerRadius = 16f
+                        }
+                }
+
+                val icon = android.widget.ImageView(this).apply {
+                    setImageDrawable(app.loadIcon(packageManager))
+                    layoutParams = LinearLayout.LayoutParams(42, 42)
+                }
+
+                val name = label(appName, 14f, Color.WHITE).apply {
+                    setPadding(14, 0, 0, 0)
+                }
+
+                row.addView(icon)
+                row.addView(name)
+
+                row.setOnClickListener {
+                    val updated = prefs.getStringSet(
+                        "saved_games", emptySet()
+                    )?.toMutableSet() ?: mutableSetOf()
+
+                    if (updated.size >= 10) {
+                        android.widget.Toast.makeText(
+                            this, "Maksimal 10 game",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+
+                    updated.add(app.activityInfo.packageName)
+
+                    prefs.edit()
+                        .putStringSet("saved_games", updated)
+                        .apply()
+
+                    renderGameList()
+                    dialog.dismiss()
+                }
+
+                list.addView(row)
+                list.addView(spacer(8))
+            }
+        }
+    }.start()
 }
 
 private fun showLanguageSelection(root: LinearLayout) {
